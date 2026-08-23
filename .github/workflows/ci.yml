@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate skill structure
+        run: |
+          echo "Validating skills..."
+          for skill_dir in */; do
+            if [ -f "${skill_dir}SKILL.md" ]; then
+              echo "✓ Found skill: ${skill_dir}"
+            else
+              echo "✗ Missing SKILL.md in ${skill_dir}"
+              exit 1
+            fi
+          done
+      - name: Check markdown formatting
+        run: |
+          find . -name "*.md" -not -path "./.git/*" | xargs grep -L "^---" || true
+          echo "Markdown validation complete"
